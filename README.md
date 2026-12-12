@@ -1,4 +1,4 @@
-# AI-Powered TNP Database Automation Platform [PROJECT STATUS: **ONGOING**]
+# AI-Powered TNP Database Automation Platform 
 
 An intelligent backend for automating the work done by a Training and Placement (TNP) cell when a company sends a new student-data template.
 
