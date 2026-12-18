@@ -60,6 +60,8 @@ def build_pipeline_graph() -> object:
     graph.add_node("generate_reports", generate_reports)
     graph.add_node("human_review_gate", human_review_gate)
 
+    
+
     # ── Set entry point ───────────────────────────────────────────────────
     graph.set_entry_point("load_master")
 

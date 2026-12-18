@@ -1,0 +1,20 @@
+fastapi
+uvicorn[standard]
+streamlit
+pydantic
+pydantic-settings
+python-dotenv
+python-multipart
+
+# Database
+sqlalchemy
+psycopg2-binary
+
+# Document parsing
+pymupdf
+pandas
+openpyxl
+python-docx
+
+# Testing
+pytest
