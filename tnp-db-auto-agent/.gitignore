@@ -5,3 +5,7 @@ __pycache__/
 data/*
 !data/.gitkeep
 .pytest_cache/
+
+samples/
+create_token.py
+oauth_client.json
