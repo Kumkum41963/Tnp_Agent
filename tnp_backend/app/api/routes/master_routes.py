@@ -20,7 +20,7 @@ async def load_master(request: LoadMasterRequest) -> LoadMasterResponse:
     """
     Load or reload the Master Database from an Excel/CSV file.
     The file must be accessible on the server's filesystem.
-    Keep the path format with foward slashes (/) even on Windows. Refrain from using backslashes (\) in the file path.
+    Keep the path format with foward slashes (/) even on Windows.     Refrain from using backslashes (\\) in the file path.
     """
     try:
         count = master_repository.load(request.file_path)

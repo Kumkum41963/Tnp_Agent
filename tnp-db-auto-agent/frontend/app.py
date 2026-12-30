@@ -60,6 +60,7 @@ if submitted:
             )
             resp.raise_for_status()
             payload = resp.json()
+            print('Intake created:', payload)
             st.session_state.company_id = payload["company_id"]
             st.session_state.last_intake = payload
             st.success(f"Intake created: {payload['company_id']} (chunks: {payload['chunk_count']})")
@@ -127,4 +128,45 @@ if cid:
             r.raise_for_status()
             st.json(r.json())
         except Exception as exc:
-            st.error(f"Approval resume failed: {exc}")
+            st.error(f"Approval resume failed: {exc}")# --- Phase 5 (Minimal): WhatsApp Draft + Copy Button ---
+if st.session_state.get('company_id'):
+    import html as _html
+    import streamlit.components.v1 as _components
+    _cid = st.session_state['company_id']
+    _base = os.getenv('BACKEND_URL', 'http://127.0.0.1:8000').rstrip('/')
+    st.divider()
+    st.header('3. WhatsApp Draft (Copy & Paste)')
+    if st.button('Generate WhatsApp Draft', key='gen_wp_draft_btn'):
+        try:
+            _r = requests.post(f'{_base}/forms/{_cid}/whatsapp-draft', timeout=30)
+            _r.raise_for_status()
+            st.session_state['wp_draft'] = _r.json().get('whatsapp_draft')
+        except Exception as _exc:
+            st.error(f'Could not generate WhatsApp draft: {_exc}')
+    _draft = st.session_state.get('wp_draft')
+    if _draft:
+        _msg = _draft.get('message', '')
+        _form_url = _draft.get('form_url', '')
+        st.markdown(f'**Google Form Link:** {_form_url}')
+        st.text_area('Message Preview', value=_msg, height=220, key='wp_msg_preview')
+        _escaped_msg = json.dumps(_msg)
+        _safe_label = _html.escape('Copy WhatsApp Message')
+        _components.html(
+            f'''
+            <button
+                onclick='navigator.clipboard.writeText({_escaped_msg}).then(() => {{
+                    this.innerText = "Copied!";
+                }}).catch(() => {{
+                    const ta = document.createElement("textarea");
+                    ta.value = {_escaped_msg};
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand("copy");
+                    document.body.removeChild(ta);
+                    this.innerText = "Copied!";
+                }});'
+                style="padding:8px 14px;border-radius:6px;border:1px solid #444;background:#1f2937;color:#fff;cursor:pointer;font-family:sans-serif;"
+            >{_safe_label}</button>
+            ''',
+            height=52,
+        )

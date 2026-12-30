@@ -6,11 +6,10 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from langgraph.types import Command
 from sqlalchemy.orm import Session
 
-from backend.ai_workflow.intake_graph import intake_graph
-from backend.database.db import get_db
-from backend.database.models import Company, Requirement
-from backend.schemas.extraction import ExtractedRequirements
-from backend.services.document_parser import build_evidence_chunks, parse_uploaded_files
+from backend.ai_workflow import intake_graph
+from backend.database import Company, Requirement, get_db
+from backend.schemas import ExtractedRequirements
+from backend.services import build_evidence_chunks, parse_uploaded_files
 
 router = APIRouter(prefix="/intake", tags=["intake"])
 

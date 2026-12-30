@@ -14,14 +14,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from loguru import logger
 
-from app.api.routes import (
-    form_routes,
-    master_routes,
-    populate_routes,
-    process_routes,
-    report_routes,
-    validate_routes,
-)
+from app.api.routes import form_routes, master_routes, populate_routes, process_routes, report_routes, validate_routes
 from app.api.schemas.responses import HealthResponse
 from app.config import settings
 from app.repositories.vector_repository import vector_repository

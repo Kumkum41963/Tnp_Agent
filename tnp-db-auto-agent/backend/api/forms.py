@@ -6,7 +6,8 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from backend.api.intake import _INTAKE_STORE
-from backend.integrations.google_forms import create_google_form
+from backend.integrations import create_google_form
+from backend.services.whatsapp_draft import build_whatsapp_draft, extract_fallback_url
 
 router = APIRouter(prefix="/forms", tags=["forms"])
 
@@ -113,17 +114,45 @@ def regenerate_form_fields(company_id: str) -> dict[str, Any]:
 def approve_and_create_form(company_id: str, body: FormApproveRequest) -> dict[str, Any]:
     record = _ensure_record(company_id)
     if not record["form_fields"]:
-        raise HTTPException(status_code=400, detail="Cannot create Google Form with 0 fields.")
+        fallback_url = extract_fallback_url(_INTAKE_STORE.get(company_id))
+        if not fallback_url:
+            raise HTTPException(
+                status_code=400,
+                detail="No form fields or application link found in the email.",
+            )
+        created = {
+            "source": "email_fallback",
+            "responder_uri": fallback_url,
+            "note": "No form fields found; refer to the link provided in the email.",
+        }
+    else:
+        created = create_google_form(
+            title=f"{record['title']} (v{record['form_version']})",
+            description=record["description"],
+            form_fields=record["form_fields"],
+            form_version=record["form_version"],
+            admin_email=os.getenv("TNP_ADMIN_EMAIL"),
+        )
 
-    created = create_google_form(
-        title=f"{record['title']} (v{record['form_version']})",
-        description=record["description"],
-        form_fields=record["form_fields"],
-        form_version=record["form_version"],
-        admin_email=os.getenv("TNP_ADMIN_EMAIL"),
-    )
     record["approved"] = True
     record["approved_by"] = body.approved_by
     record["approved_at"] = datetime.now(timezone.utc).isoformat()
     record["google_form"] = created
     return record
+
+
+@router.post("/{company_id}/whatsapp-draft")
+def create_whatsapp_draft(company_id: str) -> dict[str, Any]:
+    form_record = _ensure_record(company_id)
+    intake_record = _INTAKE_STORE.get(company_id)
+    try:
+        draft = build_whatsapp_draft(
+            company_id=company_id,
+            form_record=form_record,
+            intake_record=intake_record,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    form_record["whatsapp_draft"] = draft
+    return {"company_id": company_id, "whatsapp_draft": draft}
